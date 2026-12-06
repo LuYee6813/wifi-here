@@ -85,7 +85,7 @@ export function buildOverpassQuery(lat, lng, radius) {
   const at = `(around:${r},${lat.toFixed(6)},${lng.toFixed(6)})`;
   const alt = (list) => `^(${list.join('|')})$`;
   return [
-    '[out:json][timeout:20];',
+    '[out:json][timeout:25];',
     '(',
     `  nwr["name"]["amenity"~"${alt(AMENITY_TYPES)}"]${at};`,
     `  nwr["name"]["shop"]${at};`,

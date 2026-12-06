@@ -6,9 +6,14 @@ import {
 // ---------- 設定 ----------
 const CONFIG = {
   dataUrl: 'data/stores.json',
-  // OSM wiki 列出 private.coffee 可免費用於任何專案；主站 overpass-api.de 不建議網站使用。
-  overpassEndpoints: ['https://overpass.private.coffee/api/interpreter'],
-  overpassTimeoutMs: 15000,
+  // 依序嘗試。OSM wiki 列出 private.coffee 可免費用於任何專案；mail.ru 為備援。
+  // 主站 overpass-api.de 不建議網站使用，所以沒放。
+  overpassEndpoints: [
+    'https://overpass.private.coffee/api/interpreter',
+    'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
+  ],
+  overpassTimeoutMs: 25000,
+  slowNoticeMs: 6000,
   nominatimUrl: 'https://nominatim.openstreetmap.org/search',
   defaultRadius: 200,
   mergeDistance: 60,
@@ -72,8 +77,10 @@ function setStatus(text, busy = false) {
 
 function showError(message, { offerSearch = true } = {}) {
   el.error.replaceChildren(
-    h('p', {}, message),
-    offerSearch ? h('button', { class: 'btn-link', type: 'button', onclick: () => openSearch() }, '改用地址或地標找') : null
+    ...[
+      h('p', {}, message),
+      offerSearch ? h('button', { class: 'btn-link', type: 'button', onclick: () => openSearch() }, '改用地址或地標找') : null
+    ].filter(Boolean)
   );
   el.error.hidden = false;
 }
@@ -144,6 +151,12 @@ async function fetchOverpass(origin, radius) {
         signal: ctrl.signal
       });
       if (!res.ok) throw new Error(`Overpass HTTP ${res.status}`);
+      // 伺服器出錯時常回 200 + HTML 錯誤頁，不是 JSON
+      if (!(res.headers.get('content-type') || '').includes('json')) {
+        const text = (await res.text()).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+        const msg = text.match(/Error:[^.]*/)?.[0] || 'non-JSON response';
+        throw new Error(`Overpass ${msg}`);
+      }
       const places = parseOverpass(await res.json(), origin);
       state.cache.unshift({ lat: origin.lat, lng: origin.lng, radius, places });
       state.cache.length = Math.min(state.cache.length, 8);
@@ -210,12 +223,18 @@ async function loadNearby() {
   el.results.setAttribute('aria-busy', 'true');
   renderWhere();
 
+  const slowTimer = setTimeout(() => {
+    if (seq === state.seq) setStatus('OpenStreetMap 回應比較慢，再等一下…', true);
+  }, CONFIG.slowNoticeMs);
+
   let osmPlaces = [];
   let osmError = null;
   try {
     osmPlaces = await fetchOverpass(origin, radius);
   } catch (err) {
     osmError = err;
+  } finally {
+    clearTimeout(slowTimer);
   }
   await dataReady;
   if (seq !== state.seq) return; // 使用者已換了位置或範圍
@@ -256,16 +275,18 @@ function render() {
   el.resultsTitle.textContent = `附近的店（${visible.length}）`;
 
   const notices = [];
-  if (state.osmError) notices.push('OpenStreetMap 暫時連不上，下面只列出已收錄密碼的店。');
+  if (state.osmError) notices.push('OpenStreetMap 暫時連不上，下面只列出已收錄密碼的店。稍後按「重新定位」再試。');
   if (state.dataError) notices.push('密碼資料讀不到，所有店都會顯示沒有密碼。');
   const o = state.origin;
   const poor = !o.label && Number.isFinite(o.accuracy) && o.accuracy > CONFIG.poorAccuracy;
   el.notice.replaceChildren(
-    ...notices.map((t) => h('span', {}, t)),
-    poor
-      ? h('span', {}, `定位誤差約 ${formatDistance(o.accuracy)}，清單可能不準（筆電常這樣）。`,
-          h('button', { class: 'btn-link', type: 'button', onclick: () => openSearch() }, '改用地址找'))
-      : null
+    ...[
+      ...notices.map((t) => h('span', {}, t)),
+      poor
+        ? h('span', {}, `定位誤差約 ${formatDistance(o.accuracy)}，清單可能不準（筆電常這樣）。`,
+            h('button', { class: 'btn-link', type: 'button', onclick: () => openSearch() }, '改用地址找'))
+        : null
+    ].filter(Boolean)
   );
   el.notice.hidden = !notices.length && !poor;
 
