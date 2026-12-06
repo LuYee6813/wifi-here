@@ -129,14 +129,14 @@ node scripts/validate-data.mjs
 
 | 設定 | 預設 | 說明 |
 |---|---|---|
-| `overpassEndpoints` | private.coffee | 查附近店家的伺服器，可放多個依序嘗試 |
+| `overpassEndpoints` | private.coffee → mail.ru | 查附近店家的伺服器，依序嘗試，前一台失敗就換下一台 |
 | `defaultRadius` | `200` | 預設搜尋半徑（公尺）。也要同步改 `index.html` 裡預設勾選的選項 |
 | `mergeDistance` | `60` | 店名相符時，座標最多差幾公尺算同一家 |
 | `poorAccuracy` | `150` | 定位誤差超過這個值就提醒使用者改用地址 |
 | `demo` | 台北車站 | 「看示範」的座標 |
 | `issueUrl` | 空白（自動） | 回報連結 |
 
-**關於 Overpass 伺服器：** OpenStreetMap wiki 說主站 `overpass-api.de` 不建議給網站使用。所以預設用 `overpass.private.coffee`，wiki 上它可以免費用於任何專案。流量大時請先通知對方，或改用需要 API 金鑰的 NextGIS 等服務。
+**關於 Overpass 伺服器：** OpenStreetMap wiki 說主站 `overpass-api.de` 不建議給網站使用，所以沒放。預設先用 `overpass.private.coffee`（wiki 上可免費用於任何專案），失敗時改用 `maps.mail.ru`。公開伺服器偶爾會掛掉或很慢；都失敗時，網頁仍會列出 `stores.json` 裡的店。流量大時請先通知對方，或改用需要 API 金鑰的 NextGIS 等服務。
 
 ## 已知限制
 
