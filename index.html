@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>這裡的 WiFi</title>
+  <meta name="description" content="定位後從附近的店選你所在的那家，看它公開提供的 WiFi 名稱和密碼。">
+  <meta name="theme-color" content="#F3F6F8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121A23" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='10' width='52' height='48' rx='3' fill='%23FFE873'/%3E%3Crect x='20' y='4' width='24' height='12' fill='%23D6CBAA' opacity='.85'/%3E%3Cpath d='M18 34a20 20 0 0 1 28 0M24 40a11 11 0 0 1 16 0' stroke='%231C2A3A' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='47' r='3.5' fill='%231C2A3A'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/atkinson-hyperlegible-mono-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="vendor/qrcode.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="masthead">
+      <h1 class="title">這裡的 WiFi</h1>
+      <p class="lede">找出你所在這家店的 WiFi 名稱和密碼。</p>
+    </header>
+
+    <section id="start" class="start" aria-labelledby="start-heading">
+      <div class="note note--start">
+        <h2 id="start-heading" class="note-question">WiFi 密碼是多少？</h2>
+        <p class="note-hint">先讓網頁知道你在哪，再從附近的店裡選你坐的那一家。</p>
+      </div>
+      <button id="locate-btn" class="btn btn-primary btn-block" type="button">找附近的店</button>
+      <div class="alt-actions">
+        <button id="show-search-btn" class="btn-link" type="button" aria-controls="search" aria-expanded="false">改用地址或地標找</button>
+        <button id="demo-btn" class="btn-link" type="button">看示範（台北車站）</button>
+      </div>
+    </section>
+
+    <section id="search" class="search" hidden aria-label="用地址或地標找">
+      <form id="search-form" class="search-form">
+        <label for="search-input" class="field-label">地址或地標</label>
+        <div class="search-row">
+          <input id="search-input" class="input" type="search" name="q" required autocomplete="off" enterkeyhint="search" placeholder="例如：公館站、館前路 45 號">
+          <button class="btn btn-secondary" type="submit">搜尋</button>
+        </div>
+      </form>
+      <ul id="search-results" class="search-results"></ul>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <div id="error" class="error" role="alert" hidden></div>
+
+    <section id="results" class="results" hidden aria-labelledby="results-title">
+      <div class="results-head">
+        <div>
+          <h2 id="results-title" class="results-title">附近的店</h2>
+          <p id="where" class="meta"></p>
+        </div>
+        <button id="relocate-btn" class="btn btn-secondary btn-small" type="button">重新定位</button>
+      </div>
+
+      <div class="controls">
+        <fieldset class="segmented">
+          <legend class="visually-hidden">搜尋範圍</legend>
+          <input type="radio" name="radius" id="r100" value="100"><label for="r100">100 公尺</label>
+          <input type="radio" name="radius" id="r200" value="200" checked><label for="r200">200 公尺</label>
+          <input type="radio" name="radius" id="r500" value="500"><label for="r500">500 公尺</label>
+        </fieldset>
+        <label class="check">
+          <input type="checkbox" id="only-pw">
+          <span>只看有密碼的</span>
+        </label>
+      </div>
+
+      <p id="notice" class="notice" hidden></p>
+      <ul id="place-list" class="place-list" aria-describedby="where"></ul>
+      <p id="empty" class="empty" hidden></p>
+    </section>
+
+    <footer class="footer">
+      <p>你的位置只會送到 OpenStreetMap 查附近的店，這個網站不會記錄。</p>
+      <p>店家資料來自 <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> 貢獻者。密碼只收錄店家公開貼出或同意分享的。</p>
+    </footer>
+  </main>
+
+  <dialog id="sheet" class="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-inner">
+      <header class="sheet-head">
+        <div>
+          <h2 id="sheet-title" class="sheet-title"></h2>
+          <p id="sheet-meta" class="meta"></p>
+        </div>
+        <button id="sheet-close" class="icon-btn" type="button" aria-label="關閉">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+      </header>
+      <div id="sheet-body" class="sheet-body"></div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
