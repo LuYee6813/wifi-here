@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "updated": "2026-12-06",
+  "brands": [
+    {
+      "id": "sample-chain-cafe",
+      "name": "【範例】連鎖咖啡",
+      "match": {
+        "brand": [
+          "範例連鎖咖啡",
+          "Sample Chain Cafe"
+        ],
+        "nameIncludes": [
+          "範例連鎖咖啡"
+        ]
+      },
+      "wifi": [
+        {
+          "ssid": "SampleChain_Free",
+          "security": "open",
+          "note": "連上後會跳出網頁，按「同意」才能上網。"
+        }
+      ],
+      "source": "各分店店內公告",
+      "verified": "2026-12-06",
+      "sample": true
+    }
+  ],
+  "stores": [
+    {
+      "id": "sample-zhanqian-cafe",
+      "name": "【範例】站前咖啡",
+      "lat": 25.0476,
+      "lng": 121.5168,
+      "category": "咖啡廳",
+      "wifi": [
+        {
+          "ssid": "ZhanQian_Guest",
+          "password": "station2026",
+          "security": "WPA",
+          "note": "2.4 GHz，訊號比較遠。"
+        },
+        {
+          "ssid": "ZhanQian_Guest_5G",
+          "password": "station2026",
+          "security": "WPA",
+          "note": "5 GHz，坐在櫃檯附近比較快。"
+        }
+      ],
+      "source": "櫃檯旁的公告",
+      "verified": "2026-12-06",
+      "sample": true
+    },
+    {
+      "id": "sample-beimen-books",
+      "name": "【範例】北門書店",
+      "lat": 25.0486,
+      "lng": 121.5158,
+      "category": "書店",
+      "wifi": [
+        {
+          "ssid": "Beimen_Books",
+          "security": "open",
+          "note": "不用密碼，限時 2 小時。"
+        }
+      ],
+      "source": "店員告知",
+      "verified": "2026-12-06",
+      "sample": true
+    },
+    {
+      "id": "sample-guanqian-brunch",
+      "name": "【範例】館前早午餐",
+      "lat": 25.0465,
+      "lng": 121.516,
+      "category": "餐廳",
+      "wifi": [
+        {
+          "ssid": "Brunch-Guest",
+          "password": "Il1O0brunch",
+          "security": "WPA",
+          "note": "密碼印在收據最下面，每月換一次。"
+        }
+      ],
+      "source": "收據",
+      "verified": "2026-12-06",
+      "sample": true
+    }
+  ]
+}
