@@ -1,0 +1,55 @@
+name: 新增或更正店家 WiFi
+description: 提供店家公開的 WiFi 名稱和密碼
+title: "[WiFi] "
+labels: ["wifi-data"]
+body:
+  - type: input
+    id: store-name
+    attributes:
+      label: 店名
+    validations:
+      required: true
+  - type: input
+    id: store-location
+    attributes:
+      label: 位置
+      description: 網頁會自動帶入座標；也可以寫地址。
+    validations:
+      required: true
+  - type: input
+    id: ssid
+    attributes:
+      label: WiFi 名稱（SSID）
+    validations:
+      required: true
+  - type: input
+    id: password
+    attributes:
+      label: 密碼
+      description: 不用密碼的話寫「無」。
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: 你從哪裡看到這組密碼？
+      options:
+        - 店內公告或桌卡
+        - 收據
+        - 菜單
+        - 店員告知
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: note
+    attributes:
+      label: 補充
+      description: 例如 2.4G / 5G、限時、需要網頁登入。
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: 確認
+      options:
+        - label: 這組密碼是店家公開提供給客人的，不是私人或員工專用網路。
+          required: true
